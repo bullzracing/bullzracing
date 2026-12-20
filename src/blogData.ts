@@ -1,5 +1,13 @@
 export const blogs = [
   {
+    id: 'farewell26',
+    title: 'More Than a College Club',
+    description: 'Farewell Batch of 2026',
+    author: 'S Prapthisha',
+    date: '10th December, 2026',
+    source: '/Resources/Blogs/Farewell26/More_Than_a_College_Club.md'
+  },
+  {
     id: 'maxwellBlog',
     title: 'Building Confidence, One Cell at a Time',
     description: "Bullz Racing’s first EV journey, powered by Maxwell Energy.",

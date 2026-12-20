@@ -73,14 +73,14 @@
 }
 
 .blog-image--float-right {
-  width: 600px;
+  width: min(600px, 45%);
   max-width: none;
   float: right;
   margin: 0.5rem 0 1rem 2rem;
 }
 
 .blog-image--float-left {
-  width: 600px;
+  width: min(600px, 45%);
   max-width: none;
   float: left;
   margin: 0.5rem 2rem 1rem 0;
@@ -93,6 +93,13 @@
   margin: 2rem auto;
 }
 
+.blog-image--editorial {
+  width: min(550px, 100%);
+  max-width: 100%;
+  float: none;
+  margin: 2rem auto;
+}
+
 @media (max-width: 768px) {
   .blog-image {
     width: 100%;
@@ -100,6 +107,12 @@
     float: none;
     margin-left: 0;
     margin-right: 0;
+  }
+
+  .blog-image--editorial {
+    width: min(550px, 100%);
+    margin-left: auto;
+    margin-right: auto;
   }
 }
 

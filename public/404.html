@@ -6,7 +6,7 @@
     <title>Bullz Racing</title>
     <script>
       const requestedPath = window.location.pathname.replace(/\/+$/, '');
-      if (requestedPath === '/join-us' || requestedPath === '/results') {
+      if (requestedPath === '/join-us' || requestedPath === '/our-team') {
         window.location.replace(`/?spa-route=${requestedPath.slice(1)}`);
       } else {
         window.location.replace('/');

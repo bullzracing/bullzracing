@@ -6,20 +6,28 @@ import { Trophy, Users, Building2, MessageSquare, Menu, X, ChevronLeft, ChevronR
 import { motion, AnimatePresence } from 'framer-motion';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Navigation, Pagination, Autoplay } from 'swiper/modules';
-import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import { blogs } from './blogData';
-import OptimizedImage, { createAvifSource } from './OptimizedImage';
+import OptimizedImage from './OptimizedImage';
+import { createAvifSource } from './imageSources';
 import RecruitmentPage from './RecruitmentPage';
-import ResultsPage from './ResultsPage';
 import OurTeamPage from './OurTeamPage';
 import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 
-function getInitialPage(): 'home' | 'blog' | 'join-us' | 'results' | 'our-team' {
+const SyntaxHighlighter = React.lazy(async () => {
+  const [highlighter, cLanguage] = await Promise.all([
+    import('react-syntax-highlighter/dist/esm/prism-light'),
+    import('react-syntax-highlighter/dist/esm/languages/prism/c'),
+  ]);
+  highlighter.default.registerLanguage('c', cLanguage.default);
+  return { default: highlighter.default };
+});
+
+function getInitialPage(): 'home' | 'blog' | 'join-us' | 'our-team' {
   const spaRoute = new URLSearchParams(window.location.search).get('spa-route');
-  if (spaRoute === 'join-us' || spaRoute === 'results' || spaRoute === 'our-team') {
+  if (spaRoute === 'join-us' || spaRoute === 'our-team') {
     window.history.replaceState({}, '', `/${spaRoute}`);
     return spaRoute;
   }
@@ -27,14 +35,41 @@ function getInitialPage(): 'home' | 'blog' | 'join-us' | 'results' | 'our-team' 
   const pathname = window.location.pathname.replace(/\/+$/, '');
   return pathname === '/join-us'
     ? 'join-us'
-    : pathname === '/results'
-      ? 'results'
-      : pathname === '/our-team'
-        ? 'our-team'
-        : 'home';
+    : pathname === '/our-team'
+      ? 'our-team'
+      : 'home';
 }
 
-function Modal({ isOpen, onClose, children }: { isOpen: boolean; onClose: () => void; children: React.ReactNode }) {
+interface Sponsor {
+  name: string;
+  category: string;
+  logo: string;
+  description: React.ReactNode;
+  website?: string;
+}
+
+function Modal({
+  isOpen,
+  onClose,
+  children,
+  ariaLabel,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  children: React.ReactNode;
+  ariaLabel: string;
+}) {
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   return (
@@ -50,6 +85,9 @@ function Modal({ isOpen, onClose, children }: { isOpen: boolean; onClose: () => 
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.9, opacity: 0 }}
         className="bg-dark-secondary rounded-xl p-6 max-w-4xl w-full max-h-[90vh] overflow-y-auto glass-effect"
+        role="dialog"
+        aria-modal="true"
+        aria-label={ariaLabel}
         onClick={e => e.stopPropagation()}
       >
         {children}
@@ -58,9 +96,19 @@ function Modal({ isOpen, onClose, children }: { isOpen: boolean; onClose: () => 
   );
 }
 
+function activateOnKeyboard(
+  event: React.KeyboardEvent<HTMLElement>,
+  action: () => void,
+) {
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault();
+    action();
+  }
+}
+
 function App() {
   const [activeSection, setActiveSection] = useState('home');
-  const [selectedSponsor, setSelectedSponsor] = useState<any>(null);
+  const [selectedSponsor, setSelectedSponsor] = useState<Sponsor | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [selectedAchievement, setSelectedAchievement] = useState<number | null>(null);
@@ -69,7 +117,7 @@ function App() {
   const [blogText, setBlogText] = useState<string>('');
   const [isBlogLoading, setIsBlogLoading] = useState(false);
   const [blogError, setBlogError] = useState<string | null>(null);
-  const [page, setPage] = useState<'home' | 'blog' | 'join-us' | 'results' | 'our-team'>(getInitialPage);
+  const [page, setPage] = useState<'home' | 'blog' | 'join-us' | 'our-team'>(getInitialPage);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [selectedBlog, setSelectedBlog] = useState<{title: string; file: string; author: string; date: string;} | null>(null);
   const prevRef = useRef<HTMLButtonElement>(null);
@@ -91,16 +139,6 @@ function App() {
     window.scrollTo(0, 0);
   };
 
-  const openResultsPage = () => {
-    setSelectedInsight(null);
-    setSelectedBlog(null);
-    window.history.pushState({}, '', '/results');
-    setPage('results');
-    setActiveSection('results');
-    setIsMenuOpen(false);
-    window.scrollTo(0, 0);
-  };
-
   const openOurTeamPage = () => {
     setSelectedInsight(null);
     setSelectedBlog(null);
@@ -117,6 +155,16 @@ function App() {
     }, 300);
   };
   const heroSlides = [
+    {
+      image: `${import.meta.env.BASE_URL}Resources/Blogs/Farewell26/farewellHeroSlide.jpeg`,
+      mobileImage: `${import.meta.env.BASE_URL}Resources/Blogs/Farewell26/farewellHeroSlide.jpeg`,
+      title: 'More Than a College Club',
+      subtitle: 'Farewell Batch of 2026',
+      desc: 'A heartfelt look back at the people, memories and moments that made Bullz Racing more than just a college club.',
+      action: () => {
+        openBlogPage({ id: 'farewell26' });
+      }
+    },
     {
       image: `${import.meta.env.BASE_URL}Resources/Achievements/supra26Hero.jpeg`,
       mobileImage: `${import.meta.env.BASE_URL}Resources/Achievements/supra26Hero.jpeg`,
@@ -656,7 +704,7 @@ function App() {
 
   const handleNavClick = (id: string) => {
     // If on blog page, switch back first
-    if ((page === 'results' || page === 'our-team') && id === 'contact') {
+    if (page === 'our-team' && id === 'contact') {
       document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
     } else if (page === 'blog') {
       window.location.hash = '';
@@ -665,7 +713,7 @@ function App() {
       setTimeout(() => {
         document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
       }, 100);
-    } else if (page === 'join-us' || page === 'results' || page === 'our-team') {
+    } else if (page === 'join-us' || page === 'our-team') {
       window.history.pushState({}, '', '/');
       setPage('home');
       setTimeout(() => {
@@ -679,8 +727,6 @@ function App() {
   const handleNavItemClick = (id: string) => {
     if (id === 'join-us') {
       openRecruitmentPage();
-    } else if (id === 'results') {
-      openResultsPage();
     } else if (id === 'our-team') {
       openOurTeamPage();
     } else {
@@ -707,19 +753,17 @@ function App() {
       setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
     }, 5000);
     return () => clearInterval(interval);
-  }, []);
+  }, [heroSlides.length]);
 
   useEffect(() => {
     const updatePage = () => {
       const pathname = window.location.pathname.replace(/\/+$/, '');
-      if (pathname === '/join-us' || pathname === '/results' || pathname === '/our-team') {
+      if (pathname === '/join-us' || pathname === '/our-team') {
         setSelectedBlog(null);
         setSelectedInsight(null);
         const nextPage = pathname === '/join-us'
           ? 'join-us'
-          : pathname === '/results'
-            ? 'results'
-            : 'our-team';
+          : 'our-team';
         setPage(nextPage);
         setActiveSection(nextPage);
         return;
@@ -742,10 +786,8 @@ function App() {
           return;
         }
       }
-      else {
-        setSelectedBlog(null);
-        setPage('home');
-      }
+      setSelectedBlog(null);
+      setPage('home');
     };
     updatePage();
     window.addEventListener('hashchange', updatePage);
@@ -798,7 +840,7 @@ function App() {
       .finally(() => setIsBlogLoading(false));
 
     return () => controller.abort();
-  }, [selectedBlog, page]);
+  }, [selectedBlog, page, selectedInsight]);
 
   useEffect(() => {
     if (page === 'blog') {
@@ -812,43 +854,58 @@ function App() {
       'maxwellapp-optimized.jpg': { width: 1600, height: 900 },
       'maxwellmeeting1-optimized.jpg': { width: 1600, height: 1042 },
       'maxwelllearn-optimized.jpg': { width: 1600, height: 1063 },
-      'fb26_2-optimized.jpg': { width: 1800, height: 2250 },
+      'fb26_2-optimized.jpg': { width: 1440, height: 1800 },
+      'fb26_1.jpeg': { width: 1024, height: 1280 },
       'fb26_4-optimized.jpg': { width: 1800, height: 1199 },
       'fb26_5-optimized.jpg': { width: 1800, height: 1199 },
       'fb26_6-optimized.jpg': { width: 1800, height: 1440 },
       'fb26_8-optimized.jpg': { width: 1800, height: 1440 },
       'fb26_12-optimized.jpg': { width: 1800, height: 1350 },
+      'fb26_3.jpeg': { width: 1280, height: 719 },
+      'fb26_10.jpeg': { width: 1280, height: 853 },
+      'whatsapp image 2026-12-19 at 17.57.16.jpeg': { width: 1600, height: 1066 },
+      'whatsapp image 2026-12-19 at 17.57.16 (1).jpeg': { width: 1600, height: 1066 },
+      'whatsapp image 2026-12-19 at 17.57.16 (3).jpeg': { width: 1600, height: 1066 },
+      'whatsapp image 2026-12-19 at 17.57.16 (4).jpeg': { width: 1600, height: 1066 },
+      'whatsapp image 2026-12-19 at 17.57.16 (5).jpeg': { width: 1600, height: 1066 },
+      'whatsapp image 2026-12-19 at 17.57.16 (6).jpeg': { width: 1600, height: 1066 },
+      'whatsapp image 2026-12-19 at 17.57.16 (7).jpeg': { width: 1600, height: 1066 },
+      'whatsapp image 2026-12-19 at 17.57.16 (8).jpeg': { width: 1600, height: 1066 },
+      'whatsapp image 2026-12-19 at 17.57.16 (9).jpeg': { width: 1600, height: 1066 },
+      'whatsapp image 2026-12-09 at 12.50.00.jpeg': { width: 1280, height: 960 },
+      'whatsapp image 2026-12-09 at 19.42.15.jpeg': { width: 4032, height: 3024 },
+      'supra26batchphoto.png': { width: 1600, height: 1066 },
     };
 
     return <ReactMarkdown
       remarkPlugins={[remarkGfm]}
       rehypePlugins={[rehypeRaw]}
       components={{
-        h1: ({ node, ...props }) => (
+        h1: ({ node: _node, ...props }) => (
           <h1 className="text-4xl font-bold text-gold mb-6" {...props} />
         ),
-        h2: ({ node, ...props }) => (
+        h2: ({ node: _node, ...props }) => (
           <h2 className="text-3xl font-bold text-gold mb-5 clear-both" {...props} />
         ),
-        h3: ({ node, ...props }) => (
+        h3: ({ node: _node, ...props }) => (
           <h3 className="text-2xl font-bold text-gold mb-4 clear-both" {...props} />
         ),
-        h4: ({ node, ...props }) => (
+        h4: ({ node: _node, ...props }) => (
           <h4 className="text-xl font-bold text-gold mb-3" {...props} />
         ),
-        strong: ({ node, ...props }) => (
+        strong: ({ node: _node, ...props }) => (
           <strong className="font-bold text-white" {...props} />
         ),
-        em: ({ node, ...props }) => (
+        em: ({ node: _node, ...props }) => (
           <em className="italic text-silver" {...props} />
         ),
-        p: ({ node, ...props }: any) => (
+        p: ({ node: _node, ...props }) => (
           <p
             className="text-silver leading-relaxed mb-6 text-left min-[769px]:text-justify"
             {...props}
           />
         ),
-        img: ({ node, ...props }: any) => {
+        img: ({ node: _node, ...props }) => {
           const src = props.src?.startsWith('/')
             ? `${import.meta.env.BASE_URL}${props.src.replace(/^\/+/, '')}`
             : props.src;
@@ -863,15 +920,26 @@ function App() {
 
           const isFloatRight = titleClasses.includes('float-right');
           const isFloatLeft = titleClasses.includes('float-left');
-          const imageName = src?.split('/').pop()?.toLowerCase();
-          const dimensions = imageName ? blogImageDimensions[imageName] : undefined;
+          const isEditorial = titleClasses.includes('blog-image--editorial');
+          const imageName = src?.split('/').pop();
+          const decodedImageName = imageName
+            ? decodeURIComponent(imageName).toLowerCase()
+            : undefined;
+          const dimensions = decodedImageName
+            ? blogImageDimensions[decodedImageName]
+            : undefined;
           const imageLayoutClass = isFloatRight
             ? 'blog-image--float-right'
             : isFloatLeft
               ? 'blog-image--float-left'
-              : 'blog-image--standalone';
+              : isEditorial
+                ? 'blog-image--editorial'
+                : 'blog-image--standalone';
 
           const imageSources = src?.includes('Resources/Blogs/')
+            && !src.includes('Resources/Blogs/Farewell/')
+            && !src.includes('Resources/Blogs/Farewell26/')
+            && !src.toLowerCase().endsWith('.png')
             ? [createAvifSource(
                 src,
                 '(max-width: 767px) calc(100vw - 2rem), 600px',
@@ -897,22 +965,23 @@ function App() {
         },
 
         pre: ({ children }) => <>{children}</>,
-        code({ className, children, ...props }) {
+        code({ node: _node, className, children, ...props }) {
           const match = /language-(\w+)/.exec(className || '');
           return match ? (
-            <SyntaxHighlighter
-              style={vscDarkPlus}
-              language={match[1]}
-              PreTag="div"
-              customStyle={{
-                borderRadius: '1.5rem',
-                padding: '1.5rem',
-                margin: '1.5rem 0'
-              }}
-            >
-
-              {String(children).replace(/\n$/, '')}
-            </SyntaxHighlighter>
+            <React.Suspense fallback={<pre>{String(children).replace(/\n$/, '')}</pre>}>
+              <SyntaxHighlighter
+                style={vscDarkPlus}
+                language={match[1]}
+                PreTag="div"
+                customStyle={{
+                  borderRadius: '1.5rem',
+                  padding: '1.5rem',
+                  margin: '1.5rem 0'
+                }}
+              >
+                {String(children).replace(/\n$/, '')}
+              </SyntaxHighlighter>
+            </React.Suspense>
           ) : (
             <code className="bg-gray-800 text-white px-1 py-0.5 rounded" {...props}>
               {children}
@@ -1078,9 +1147,9 @@ function App() {
   ];
 
   return (
-    <div className={`bg-dark min-h-screen text-white ${page === 'our-team' ? 'overflow-x-clip' : ''}`}>
+    <div className="bg-dark min-h-screen overflow-x-clip text-white">
       {/* Navigation */}
-      <nav className="fixed w-full overflow-x-hidden bg-black/30 backdrop-blur-md border-b border-white/5 z-50">
+      <nav className="fixed inset-x-0 top-0 overflow-x-hidden bg-black/30 backdrop-blur-md border-b border-white/5 z-50">
         <div className="max-w-7xl mx-auto px-4">
           <div className="flex items-center justify-between h-16">
             <div className="flex-shrink-0">
@@ -1089,7 +1158,7 @@ function App() {
                 onClick={(e) => {
                   e.preventDefault();
 
-                  if (page === 'join-us' || page === 'results' || page === 'our-team') {
+                  if (page === 'join-us' || page === 'our-team') {
                     window.history.pushState({}, '', '/');
                     setPage('home');
                   } else {
@@ -1112,6 +1181,9 @@ function App() {
             <div className="flex items-center gap-2 lg:hidden">
               <button
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
+                aria-label={isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                aria-expanded={isMenuOpen}
+                aria-controls="mobile-navigation"
                 className="text-gray-300 hover:text-gold"
               >
                 {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -1122,7 +1194,7 @@ function App() {
               {navItems.map((item) => (
                 <a
                   key={item.id}
-                  href={item.id === 'results' || item.id === 'join-us' || item.id === 'our-team' ? `/${item.id}` : `#${item.id}`}
+                  href={item.id === 'join-us' || item.id === 'our-team' ? `/${item.id}` : `#${item.id}`}
                   onClick={(e) => {
                     e.preventDefault();
                     handleNavItemClick(item.id);
@@ -1140,6 +1212,7 @@ function App() {
         </div>
 
         <div
+          id="mobile-navigation"
           className={`transform transition-all duration-500 ease-in-out lg:hidden border-t border-white/5 ${isMenuOpen
             ? 'opacity-100 translate-y-0 max-h-96'
             : 'opacity-0 -translate-y-5 max-h-0 pointer-events-none'
@@ -1149,7 +1222,7 @@ function App() {
             {navItems.map((item) => (
               <a
                 key={item.id}
-                href={item.id === 'results' || item.id === 'join-us' || item.id === 'our-team' ? `/${item.id}` : `#${item.id}`}
+                href={item.id === 'join-us' || item.id === 'our-team' ? `/${item.id}` : `#${item.id}`}
                 onClick={(e) => {
                   e.preventDefault();
                   setIsMenuOpen(false);
@@ -1169,9 +1242,7 @@ function App() {
 
       {/* Hero Section */}
       {page === 'join-us' ? (
-        <RecruitmentPage onResultsClick={openResultsPage} />
-      ) : page === 'results' ? (
-        <ResultsPage />
+        <RecruitmentPage />
       ) : page === 'our-team' ? (
         <OurTeamPage />
       ) : page === 'blog' ? (
@@ -1212,12 +1283,14 @@ function App() {
             <div className="relative h-screen">
               <button
                 onClick={handlePrevSlide}
+                aria-label="Previous hero slide"
                 className="absolute left-4 top-1/2 -translate-y-1/2 z-50 bg-black/50 p-3 rounded-full text-gold hover:bg-black/70 transition-colors"
               >
                 <ChevronLeft size={32} />
               </button>
               <button
                 onClick={handleNextSlide}
+                aria-label="Next hero slide"
                 className="absolute right-4 top-1/2 -translate-y-1/2 z-50 bg-black/50 p-3 rounded-full text-gold hover:bg-black/70 transition-colors"
               >
                 <ChevronRight size={32} />
@@ -1238,33 +1311,51 @@ function App() {
             return (
             <div
               key={index}
+              role="button"
+              aria-label={`Open ${slide.title}`}
+              aria-hidden={currentSlide !== index}
+              tabIndex={currentSlide === index ? 0 : -1}
               onClick={slide.action}
-              className={`absolute inset-0 cursor-pointer transition-opacity duration-5000 ${
-                currentSlide === index ? 'opacity-100' : 'opacity-0'
+              onKeyDown={(event) => activateOnKeyboard(event, slide.action)}
+              className={`absolute inset-0 cursor-pointer transition-opacity duration-5000 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white ${
+                currentSlide === index ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
               }`}
             >
               <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent z-10" />
               {shouldLoadImage && (
-                <OptimizedImage
-                  pictureClassName="block h-full w-full"
-                  sources={[
-                    {
-                      ...createAvifSource(slide.mobileImage, '100vw', mobileWidths),
-                      media: '(max-width: 767px)',
-                    },
-                    {
-                      ...createAvifSource(slide.image, '100vw', desktopWidths),
-                      media: '(min-width: 768px)',
-                    },
-                    { media: '(max-width: 767px)', srcSet: mobileImage },
-                  ]}
-                  src={desktopImage}
-                  alt={slide.title}
-                  loading={index === currentSlide ? 'eager' : 'lazy'}
-                  fetchpriority={index === currentSlide ? 'high' : 'low'}
-                  decoding="async"
-                  className="w-full h-full object-cover sm:w-full sm:h-auto"
-                />
+                slide.image.endsWith('/farewellHeroSlide.jpeg') ? (
+                  <div
+                    role="img"
+                    aria-label={slide.title}
+                    className="absolute inset-0"
+                    style={{
+                      backgroundImage: `url("${desktopImage}")`,
+                      backgroundSize: 'cover',
+                      backgroundPosition: 'center center',
+                    }}
+                  />
+                ) : (
+                  <OptimizedImage
+                    pictureClassName="block h-full w-full"
+                    sources={[
+                      {
+                        ...createAvifSource(slide.mobileImage, '100vw', mobileWidths),
+                        media: '(max-width: 767px)',
+                      },
+                      {
+                        ...createAvifSource(slide.image, '100vw', desktopWidths),
+                        media: '(min-width: 768px)',
+                      },
+                      { media: '(max-width: 767px)', srcSet: mobileImage },
+                    ]}
+                    src={desktopImage}
+                    alt={slide.title}
+                    loading={index === currentSlide ? 'eager' : 'lazy'}
+                    fetchpriority={index === currentSlide ? 'high' : 'low'}
+                    decoding="async"
+                    className="w-full h-full object-cover object-center sm:w-full sm:h-auto"
+                  />
+                )
               )}
 
                   <div className="absolute inset-0 z-20 flex items-center justify-center">
@@ -1364,12 +1455,15 @@ function App() {
                 {insights.map((item, index) => (
                   <motion.div
                     key={index}
+                    role="button"
+                    tabIndex={0}
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.5, delay: index * 0.1 }}
-                    className="glass-card p-8 rounded-xl cursor-pointer hover:-translate-y-1 hover:shadow-2xl transition-transform"
+                    className="glass-card p-8 rounded-xl cursor-pointer hover:-translate-y-1 hover:shadow-2xl transition-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
                     onClick={() => setSelectedInsight(index)}
+                    onKeyDown={(event) => activateOnKeyboard(event, () => setSelectedInsight(index))}
                   >
                     <h3 className="text-2xl font-bold text-gold mb-4">{item.title}</h3>
                     <p className="text-silver leading-relaxed">{item.description}</p>
@@ -1383,7 +1477,11 @@ function App() {
 
       <AnimatePresence>
         {selectedInsight !== null && (
-          <Modal isOpen={true} onClose={() => setSelectedInsight(null)}>
+          <Modal
+            isOpen={true}
+            onClose={() => setSelectedInsight(null)}
+            ariaLabel="Insights"
+          >
             <motion.div
               className="space-y-6 relative p-4"
               initial={{ y: 100, opacity: 0 }}
@@ -1393,6 +1491,7 @@ function App() {
             >
               <button
                 onClick={() => setSelectedInsight(null)}
+                aria-label="Close insights"
                 className="absolute top-2 right-2 bg-black/50 text-white p-2 rounded-full hover:bg-black/70 transition"
               >
                 ✕
@@ -1401,19 +1500,25 @@ function App() {
               <h3 className="text-3xl font-bold text-gold">{insights[selectedInsight].title}</h3>
               {selectedInsight === 0 ? (
                 <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-2">
-                  {blogs.map((blog, index) => (
-                    <div
-                      key={index}
-                      className="rounded-3xl border border-white/10 bg-black/50 p-5 cursor-pointer transition hover:border-gold hover:bg-white/5"
-                      onClick={() => {
+                  {blogs.map((blog) => {
+                    const openBlog = () => {
                         window.location.hash = `#blog/${blog.id}`;
                         setSelectedInsight(null);
-                      }}
-                    >
-                      <h4 className="text-2xl font-semibold text-gold">{blog.title}</h4>
-                      <p className="text-silver mt-2">{blog.description}</p>
-                    </div>
-                  ))}
+                    };
+                    return (
+                      <div
+                        key={blog.id}
+                        role="button"
+                        tabIndex={0}
+                        className="rounded-3xl border border-white/10 bg-black/50 p-5 cursor-pointer transition hover:border-gold hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                        onClick={openBlog}
+                        onKeyDown={(event) => activateOnKeyboard(event, openBlog)}
+                      >
+                        <h4 className="text-2xl font-semibold text-gold">{blog.title}</h4>
+                        <p className="text-silver mt-2">{blog.description}</p>
+                      </div>
+                    );
+                  })}
                 </div>
               ) : selectedInsight === 1 ? (
                 <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-2">
@@ -1454,7 +1559,7 @@ function App() {
         )}
       </AnimatePresence>
 
-      {page !== 'join-us' && page !== 'results' && page !== 'our-team' && (
+      {page !== 'join-us' && page !== 'our-team' && (
         <>
       {/* Achievements Section */}
       <section id="achievements" className="py-20 bg-dark-secondary">
@@ -1463,13 +1568,16 @@ function App() {
           <div className="grid md:grid-cols-7 gap-5">
             {achievements.map((achievement, index) => (
               <motion.div
-                key={index}
+                key={achievement.id}
+                role="button"
+                tabIndex={0}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: index * 0.1 }}
-                className="glass-card p-6 rounded-lg cursor-pointer"
+                className="glass-card p-6 rounded-lg cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
                 onClick={() => setSelectedAchievement(index)}
+                onKeyDown={(event) => activateOnKeyboard(event, () => setSelectedAchievement(index))}
               >
                 <p className="text-gold text-xl font-bold mb-2">{achievement.year}</p>
                 <h3 className="text-white text-lg font-semibold mb-2">{achievement.title}</h3>
@@ -1491,14 +1599,17 @@ function App() {
 
               return (
                 <motion.div
-                  key={index}
+                  key={car.id}
+                  role="button"
+                  tabIndex={0}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.5, delay: index * 0.1 }}
-                  className={`group cursor-pointer ${isLast && isOddLastRow ? "md:col-start-2" : ""
+                  className={`group cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold ${isLast && isOddLastRow ? "md:col-start-2" : ""
                     }`}
                   onClick={() => setSelectedCar(index)}
+                    onKeyDown={(event) => activateOnKeyboard(event, () => setSelectedCar(index))}
                 >
                   <div className="relative overflow-hidden rounded-lg">
                     <OptimizedImage
@@ -1547,8 +1658,8 @@ function App() {
                 <iframe
                   className="absolute top-0 left-0 w-full h-full"
                   src="https://www.youtube.com/embed/y9mb5MAnAHs"
-                  title="Bullz Racing"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  title="Bullz Racing team video"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
                 />
               </div>
@@ -1557,6 +1668,8 @@ function App() {
               {/* Left Button */}
               <button
                 ref={prevRef}
+                type="button"
+                aria-label="Previous sponsor"
                 className="
                   absolute
                   left-2 md:-left-12 lg:-left-16
@@ -1580,10 +1693,11 @@ function App() {
                     nextEl: nextRef.current,
                 }}
                 onBeforeInit={(swiper) => {
-                    // @ts-ignore
-                    swiper.params.navigation.prevEl = prevRef.current;
-                    // @ts-ignore
-                    swiper.params.navigation.nextEl = nextRef.current;
+                  const navigation = swiper.params.navigation;
+                  if (navigation && typeof navigation !== 'boolean') {
+                    navigation.prevEl = prevRef.current;
+                    navigation.nextEl = nextRef.current;
+                  }
                 }}
                 pagination={{ clickable: true }}
                 autoplay={{ delay: 3000 }}
@@ -1594,11 +1708,15 @@ function App() {
                   1024: { slidesPerView: 4, spaceBetween: 40 },
                 }}
               >
-                {sponsors.map((sponsor, index) => (
-                  <SwiperSlide key={index}>
-                    <div 
-                      className="clickable bg-black p-6 rounded-lg border border-neutral-800 hover:border-amber-500 group cursor-pointer max-w-80%"
+                {sponsors.map((sponsor) => (
+                  <SwiperSlide key={sponsor.name}>
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`View ${sponsor.name} sponsor details`}
+                      className="clickable bg-black p-6 rounded-lg border border-neutral-800 hover:border-amber-500 group cursor-pointer max-w-[80%] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
                       onClick={() => setSelectedSponsor(sponsor)}
+                      onKeyDown={(event) => activateOnKeyboard(event, () => setSelectedSponsor(sponsor))}
                     >
                       <div className="aspect-square mb-4 rounded-lg overflow-hidden flex items-center justify-center">
                         <img 
@@ -1619,6 +1737,8 @@ function App() {
               {/* Right Button */}
               <button
                 ref={nextRef}
+                type="button"
+                aria-label="Next sponsor"
                 className="
                   absolute
                   right-2 md:-right-12 lg:-right-16
@@ -1708,6 +1828,7 @@ function App() {
               <div className="flex items-center space-x-6">
                 <a
                   href="https://instagram.com/bullzracing_bmsce"
+                  aria-label="Instagram"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -1715,6 +1836,7 @@ function App() {
                 </a>
                 <a
                   href="https://in.linkedin.com/company/bullzracing-bmsce"
+                  aria-label="LinkedIn"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -1722,6 +1844,7 @@ function App() {
                 </a>
                 <a
                   href="https://www.facebook.com/bullzracing.bmsce/"
+                  aria-label="Facebook"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -1729,6 +1852,7 @@ function App() {
                 </a>
                 <a
                   href="https://www.youtube.com/@BullzRacingBMSCE"
+                  aria-label="YouTube"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -1744,7 +1868,11 @@ function App() {
       {/* Achievement Modal */}
       <AnimatePresence>
         {selectedAchievement !== null && (
-          <Modal isOpen={true} onClose={() => setSelectedAchievement(null)}>
+          <Modal
+            isOpen={true}
+            onClose={() => setSelectedAchievement(null)}
+            ariaLabel="Achievement details"
+          >
             <motion.div
               className="space-y-6 relative p-4"
               initial={{ y: 100, opacity: 0 }}
@@ -1755,6 +1883,7 @@ function App() {
               {/* Close Button in Top-Right */}
               <button
                 onClick={() => setSelectedAchievement(null)}
+                aria-label="Close achievement details"
                 className="absolute top-2 right-2 bg-black/50 text-white p-2 rounded-full hover:bg-black/70 transition"
               >
                 ✕
@@ -1798,7 +1927,11 @@ function App() {
                     loading="lazy"
                     decoding="async"
                     className="rounded-lg w-full h-48 object-cover cursor-pointer transition-transform duration-200 hover:scale-105"
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Enlarge achievement image ${index + 1}`}
                     onClick={() => setSelectedImage(image)}
+                    onKeyDown={(event) => activateOnKeyboard(event, () => setSelectedImage(image))}
                   />
                 ))}
               </div>
@@ -1810,8 +1943,19 @@ function App() {
       {selectedImage && (
         <div
           className="fixed inset-0 bg-black bg-opacity-80 flex justify-center items-center z-50 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Expanded achievement image"
           onClick={() => setSelectedImage(null)}
         >
+          <button
+            type="button"
+            aria-label="Close image preview"
+            className="absolute right-4 top-4 rounded-full bg-black/70 p-3 text-white"
+            onClick={() => setSelectedImage(null)}
+          >
+            ✕
+          </button>
           <picture className="contents">
             <source
               {...createAvifSource(
@@ -1825,7 +1969,7 @@ function App() {
             />
             <motion.img
               src={selectedImage}
-              alt="Enlarged"
+              alt="Expanded achievement image"
               className="w-auto max-w-[90vw] max-h-[85vh] rounded-lg shadow-lg"
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
@@ -1840,7 +1984,11 @@ function App() {
       {/* Car Modal */}
       <AnimatePresence>
         {selectedCar !== null && (
-          <Modal isOpen={true} onClose={() => setSelectedCar(null)}>
+          <Modal
+            isOpen={true}
+            onClose={() => setSelectedCar(null)}
+            ariaLabel="Car details"
+          >
             <motion.div
               className="space-y-6 relative p-4"
               initial={{ y: 100, opacity: 0 }}
@@ -1851,6 +1999,7 @@ function App() {
               {/* Close Button in Top-Right */}
               <button
                 onClick={() => setSelectedCar(null)}
+                aria-label="Close car details"
                 className="absolute top-2 right-2 bg-black/50 text-white p-2 rounded-full hover:bg-black/70 transition"
               >
                 ✕
@@ -1915,12 +2064,17 @@ function App() {
         )}
       </AnimatePresence>
 
-      <Modal isOpen={!!selectedSponsor} onClose={() => setSelectedSponsor(null)}>
+      <Modal
+        isOpen={!!selectedSponsor}
+        onClose={() => setSelectedSponsor(null)}
+        ariaLabel="Sponsor details"
+      >
         {selectedSponsor && (
           <div className="p-6 relative bg-black rounded-lg text-left">
             {/* Close Button */}
             <button
               onClick={() => setSelectedSponsor(null)}
+              aria-label="Close sponsor details"
               className="absolute top-2 right-2 bg-black/50 text-white p-2 rounded-full hover:bg-black/70 transition"
             >
               ✕
@@ -1943,7 +2097,8 @@ function App() {
             <p className="text-neutral-300 mb-6">{selectedSponsor.description}</p>
 
             {/* Website Link */}
-            <div>
+            {selectedSponsor.website && (
+              <div>
               <a
                 href={selectedSponsor.website}
                 target="_blank"
@@ -1953,7 +2108,8 @@ function App() {
                 <span>Visit Website</span>
                 <ExternalLink size={16} />
               </a>
-            </div>
+              </div>
+            )}
           </div>
         )}
       </Modal>
