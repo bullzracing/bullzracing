@@ -32,7 +32,7 @@ And perhaps that's the funny thing about joining Bullz. You think you're signing
  
 Ask the juniors what they remember most about this batch, and the answers rarely begin with a technical achievement.
  
-![Bullz Racing members celebrating together in the workshop](Resources/Blogs/Farewell26/farewell4.jpeg "class=blog-image--editorial block w-full max-w-[550px] mx-auto !my-8 lg:float-right lg:!w-[45%] lg:!max-w-[600px] lg:!mx-0 lg:!my-2 lg:!ml-8 lg:!mb-4")
+![Bullz Racing members celebrating together in the workshop](Resources/Blogs/Farewell26/farewellRaasta.jpeg "class=blog-image--editorial block w-full max-w-[550px] mx-auto !my-8 lg:float-right lg:!w-[45%] lg:!max-w-[600px] lg:!mx-0 lg:!my-2 lg:!ml-8 lg:!mb-4")
  
 Yuvika remembers the night rides, trips to Rasta Cafe and go-karting at Burnout. She remembers how the seniors would simply decide everyone was going out, giving the rest of the team a reason to get out of the workshop for a while. After the farewell, their batch pulled us out to Rasta again, rented out the turf for 3 hours and played, and we all came back in the morning.
  
