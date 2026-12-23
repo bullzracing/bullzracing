@@ -4,7 +4,7 @@ export const blogs = [
     title: 'More Than a College Club',
     description: 'Farewell Batch of 2026',
     author: 'S Prapthisha',
-    date: '10th December, 2026',
+    date: '23rd December, 2026',
     source: '/Resources/Blogs/Farewell26/More_Than_a_College_Club.md'
   },
   {

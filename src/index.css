@@ -96,8 +96,13 @@
 .blog-image--editorial {
   width: min(550px, 100%);
   max-width: 100%;
-  float: none;
   margin: 2rem auto;
+}
+
+@media (min-width: 1024px) {
+  .flow-root p:has(.lg\:clear-both) {
+    clear: both;
+  }
 }
 
 @media (max-width: 768px) {

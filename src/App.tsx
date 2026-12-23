@@ -6,6 +6,7 @@ import { Trophy, Users, Building2, MessageSquare, Menu, X, ChevronLeft, ChevronR
 import { motion, AnimatePresence } from 'framer-motion';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Navigation, Pagination, Autoplay } from 'swiper/modules';
+import type { SyntaxHighlighterProps } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import { blogs } from './blogData';
 import OptimizedImage from './OptimizedImage';
@@ -16,7 +17,7 @@ import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 
-const SyntaxHighlighter = React.lazy(async () => {
+const SyntaxHighlighter = React.lazy<React.ComponentType<SyntaxHighlighterProps>>(async () => {
   const [highlighter, cLanguage] = await Promise.all([
     import('react-syntax-highlighter/dist/esm/prism-light'),
     import('react-syntax-highlighter/dist/esm/languages/prism/c'),
@@ -928,13 +929,16 @@ function App() {
           const dimensions = decodedImageName
             ? blogImageDimensions[decodedImageName]
             : undefined;
-          const imageLayoutClass = isFloatRight
-            ? 'blog-image--float-right'
-            : isFloatLeft
-              ? 'blog-image--float-left'
-              : isEditorial
-                ? 'blog-image--editorial'
+          const imageLayoutClass = isEditorial
+            ? 'blog-image--editorial'
+            : isFloatRight
+              ? 'blog-image--float-right'
+              : isFloatLeft
+                ? 'blog-image--float-left'
                 : 'blog-image--standalone';
+          const editorialClasses = isEditorial
+            ? titleClasses.split(/\s+/).filter((className) => className !== 'blog-image--editorial').join(' ')
+            : '';
 
           const imageSources = src?.includes('Resources/Blogs/')
             && !src.includes('Resources/Blogs/Farewell/')
@@ -959,7 +963,7 @@ function App() {
               loading="lazy"
               fetchPriority="low"
               decoding="async"
-              className={`blog-image ${imageLayoutClass} rounded-3xl border border-white/10 shadow-xl`}
+              className={`blog-image ${imageLayoutClass} ${editorialClasses} rounded-3xl border border-white/10 shadow-xl`}
             />
           );
         },
@@ -1273,7 +1277,11 @@ function App() {
               <p className="text-silver mb-6 text-lg italic">{selectedBlog?.author} • {selectedBlog?.date}</p>
               {isBlogLoading && <p className="text-silver">Loading blog content…</p>}
               {blogError && <p className="text-red-400">{blogError}</p>}
-              {!isBlogLoading && !blogError && renderBlogParagraphs(blogText)}
+              {!isBlogLoading && !blogError && (
+                <div className={selectedBlog?.file.includes('Farewell26/More_Than_a_College_Club.md') ? 'flow-root' : undefined}>
+                  {renderBlogParagraphs(blogText)}
+                </div>
+              )}
             </div>
           </div>
         </section>
