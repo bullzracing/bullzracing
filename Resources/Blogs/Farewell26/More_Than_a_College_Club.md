@@ -100,7 +100,7 @@ The competition days were hard. But they were hard together.
  
 A race car is the most visible outcome of a Formula Student team. But it is hardly the only thing being built.
  
-![Farewell messages and signatures covering the workshop wall](public/Resources/Blogs/Farewell26/farewell8.jpeg "class=blog-image--editorial block w-full max-w-[550px] mx-auto !my-8 lg:float-right lg:!w-[45%] lg:!max-w-[600px] lg:!mx-0 lg:!my-2 lg:!ml-8 lg:!mb-4")
+![Farewell messages and signatures covering the workshop wall](Resources/Blogs/Farewell26/farewell8.jpeg "class=blog-image--editorial block w-full max-w-[550px] mx-auto !my-8 lg:float-right lg:!w-[45%] lg:!max-w-[600px] lg:!mx-0 lg:!my-2 lg:!ml-8 lg:!mb-4")
  
 Taking on the team lead role brought out the best confidence in Neel. Gopika discovered a level of dedication she hadn't expected from herself. Akshay learnt persistence, Nikhil resilience, and Natim how much pressure he could take on.
  
