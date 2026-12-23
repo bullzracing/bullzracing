@@ -157,8 +157,8 @@ function App() {
   };
   const heroSlides = [
     {
-      image: `${import.meta.env.BASE_URL}Resources/Blogs/Farewell26/farewellHeroSlide.jpeg`,
-      mobileImage: `${import.meta.env.BASE_URL}Resources/Blogs/Farewell26/farewellHeroSlide.jpeg`,
+      image: `${import.meta.env.BASE_URL}Resources/Blogs/Farewell26/farewellHeroSlide-hero.jpg`,
+      mobileImage: `${import.meta.env.BASE_URL}Resources/Blogs/Farewell26/farewellHeroSlide-hero.jpg`,
       title: 'More Than a College Club',
       subtitle: 'Farewell Batch of 2026',
       desc: 'A heartfelt look back at the people, memories and moments that made Bullz Racing more than just a college club.',
@@ -1331,7 +1331,7 @@ function App() {
             >
               <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent z-10" />
               {shouldLoadImage && (
-                slide.image.endsWith('/farewellHeroSlide.jpeg') ? (
+                slide.image.endsWith('/farewellHeroSlide-hero.jpg') ? (
                   <div
                     role="img"
                     aria-label={slide.title}

@@ -1,6 +1,6 @@
 *Some people leave behind a car. Some leave behind a legacy. This batch managed to leave behind both.*
  
-![Bullz Racing seniors and juniors sharing a moment in the workshop](Resources/Blogs/Farewell26/farewell1.jpeg "class=blog-image--editorial mx-auto block w-full max-w-[550px] !my-8")
+![hero slide](Resources/Blogs/Farewell26/farewellHeroSlide.JPG "class=blog-image--editorial mx-auto block w-full max-w-[550px] !my-8")
  
 There is something strange about saying goodbye to a place that has been such a big part of your everyday life. A place you have spent countless hours in, sometimes willingly, sometimes questioning every decision that brought you there. A place where deadlines become personal, failures become collective, and the people around you slowly become a second family.
  
@@ -24,7 +24,7 @@ Ruth remembers walking into a workshop with barely any furniture: no chairs, no 
  
 Lochan initially thought Bullz was just another technical club that made cars. It took time to understand that it was considerably more than that.
  
-![Bullz Racing teammates gathered together outdoors after a game](Resources/Blogs/Farewell26/farewell3.jpeg "class=blog-image--editorial block w-full max-w-[550px] mx-auto !my-8 lg:float-left lg:!w-[45%] lg:!max-w-[600px] lg:!mx-0 lg:!my-2 lg:!mr-8 lg:!mb-4")
+![vatsan and neel talking](Resources/Blogs/Farewell26/farewell1.jpeg "class=blog-image--editorial block w-full max-w-[550px] mx-auto !my-8 lg:float-left lg:!w-[45%] lg:!max-w-[600px] lg:!mx-0 lg:!my-2 lg:!mr-8 lg:!mb-4")
  
 And perhaps that's the funny thing about joining Bullz. You think you're signing up to build a car. You don't realise you're also signing up for late-night food runs, questionable decisions, lifelong inside jokes and people who will somehow become part of every version of your college life.
  
@@ -89,6 +89,8 @@ There were the long days, the last-minute fixes, the unpredictable failures and 
 For Vatsan and Neel, Formula Bharat 2026 had one particularly unforgettable moment after endurance. During the post-endurance noise inspection, the judges checked whether the car would shut off when the intake was blocked. It didn't. For a few seconds, the two of them thought the endurance finish they had just celebrated was about to be invalidated. Then the judge asked them to give it throttle, and the car shut off. Relief, in its purest form.
  
 For others, the memories were less technical. Gagan remembers losing a T-spanner during competition and getting an intense lecture from the team. It was a stressful moment, but one he still remembers with a smile. Skanda's favourite competition memory was the first day, when everyone played kabaddi, tag and football until midnight.
+
+![fb 26](Resources/Blogs/Farewell26/farewellFB26.JPG "class=blog-image--editorial block w-full max-w-[550px] mx-auto !my-8 lg:float-right lg:!w-[45%] lg:!max-w-[600px] lg:!mx-0 lg:!my-2 lg:!ml-8 lg:!mb-4")
  
 And then there were the moments when things didn't go to plan. The 500cc engine trouble, the SUPRA 2025 battery incident, the endless fixes and the days when the car seemed determined to test everyone's patience.
  
@@ -100,7 +102,7 @@ The competition days were hard. But they were hard together.
  
 A race car is the most visible outcome of a Formula Student team. But it is hardly the only thing being built.
  
-![Farewell messages and signatures covering the workshop wall](Resources/Blogs/Farewell26/farewell8.jpeg "class=blog-image--editorial block w-full max-w-[550px] mx-auto !my-8 lg:float-right lg:!w-[45%] lg:!max-w-[600px] lg:!mx-0 lg:!my-2 lg:!ml-8 lg:!mb-4")
+![Farewell messages and signatures covering the workshop wall](Resources/Blogs/Farewell26/farewell8.jpeg "class=blog-image--editorial block w-full max-w-[550px] mx-auto !my-8 lg:float-left lg:!w-[45%] lg:!max-w-[600px] lg:!mx-0 lg:!my-2 lg:!mr-8 lg:!mb-4")
  
 Taking on the team lead role brought out the best confidence in Neel. Gopika discovered a level of dedication she hadn't expected from herself. Akshay learnt persistence, Nikhil resilience, and Natim how much pressure he could take on.
  
@@ -118,7 +120,7 @@ That is a legacy that doesn't show up on a scorecard.
  
 When asked what they would miss most, the answers were unsurprisingly simple: the people, the workshop, the competitions, the late nights and the feeling of being part of something.
  
-![A teammate celebrating with the group at the farewell](Resources/Blogs/Farewell26/farewell9.jpeg "class=blog-image--editorial block w-full max-w-[550px] mx-auto !my-8 lg:float-left lg:!w-[45%] lg:!max-w-[600px] lg:!mx-0 lg:!my-2 lg:!mr-8 lg:!mb-4")
+![nikhil's t shirt](Resources/Blogs/Farewell26/farewell9.JPG "class=blog-image--editorial block w-full max-w-[550px] mx-auto !my-8 lg:float-right lg:!w-[45%] lg:!max-w-[600px] lg:!mx-0 lg:!my-2 lg:!ml-8 lg:!mb-4")
  
 Nikhil said he would miss the entire experience. Neel said the team. Tarun spoke about the people he met and the freedom to do things he had always wanted to do. Natim, in a response that deserves its own place in Bullz history, said he would miss the fuel tank.
  
@@ -131,6 +133,8 @@ Sashank's message to the entire batch was simply, "Please come back." Vatsan spo
 There is something particularly moving about hearing that from the people who are now expected to take over.
  
 ### **So, What Did They Join For?** ###
+
+![farewell cake](Resources/Blogs/Farewell26/farewellCake.JPG "class=blog-image--editorial block w-full max-w-[550px] mx-auto !my-8 lg:float-left lg:!w-[45%] lg:!max-w-[600px] lg:!mx-0 lg:!my-2 lg:!mr-8 lg:!mb-4")
  
 Some joined for the cars. Some for the hands-on experience, the technical learning or the excitement of being part of a Formula Student team. Lochan joined because it seemed fun. Natim came for the experience.
  
@@ -151,12 +155,13 @@ A farewell is also a reminder that the workshop doesn't stop being a workshop ju
 There will be new members walking in, new cars taking shape, new competitions to prepare for and new people who will eventually make the same mistakes, tell the same stories and create memories of their own.
  
 The juniors have already spoken about what they hope to carry forward: Neel's calmness, Gopika's dedication, Nikhil's attention to detail, Lochan's patience, the kindness of a batch that trusted them enough to learn, and the belief that people can do their best work without being afraid.
+
+![A row of Bullz Racing nose cones from earlier cars](Resources/Blogs/Farewell26/farewell10.jpeg "class=blog-image--editorial block w-full max-w-[550px] mx-auto !my-8 lg:float-right lg:!w-[45%] lg:!max-w-[600px] lg:!mx-0 lg:!my-2 lg:!ml-8 lg:!mb-4")
  
 They have a lot to live up to. But perhaps that is exactly what this batch wanted: not juniors who simply follow in their footsteps, but people who take what they have built and make it better.
  
 Tarun's favourite reminder of how far Bullz has come is still that line of nose cones at the back of the workshop. He arrived when there was barely one. Now, there are so many that tell their own story.
- 
-![A row of Bullz Racing nose cones from earlier cars](Resources/Blogs/Farewell26/farewell10.jpeg "class=blog-image--editorial block w-full max-w-[550px] mx-auto !my-8 lg:float-right lg:!w-[45%] lg:!max-w-[600px] lg:!mx-0 lg:!my-2 lg:!ml-8 lg:!mb-4")
+
  
 The cars will change. The people will graduate. The workshop will look different a few years from now.
  
